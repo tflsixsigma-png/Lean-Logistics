@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ambiente de Aprendizagem Lean — Gerenciamento Lean de Processos</title>
+<style>
+  :root{
+    --navy:#0f2942; --navy2:#1a3a5c; --rust:#c0492b; --rust-soft:#d98b6f;
+    --cream:#faf6ef; --card:#ffffff; --ink:#1d2733; --muted:#5d6b7a;
+    --line:#e4ddd0; --gold:#b8934a; --green:#5a7d3c; --blue:#2f6db0;
+    --a1:#c0492b; --a2:#1a3a5c; --a3:#5a7d3c; --a4:#8a5a9e;
+    --shadow:0 6px 24px rgba(15,41,66,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--cream);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--rust)}
+  /* Header */
+  header.top{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:34px 22px 26px}
+  .top-inner{max-width:1120px;margin:0 auto}
+  .eyebrow{letter-spacing:.28em;text-transform:uppercase;font-size:.72rem;color:var(--rust-soft);font-weight:700;margin-bottom:8px}
+  header.top h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:-.01em}
+  header.top p.sub{margin:6px 0 0;color:#c9d4de;font-size:1.02rem}
+  header.top .prof{margin-top:10px;font-size:.9rem;color:#9fb1c2}
+  /* Tabs */
+  nav.tabs{position:sticky;top:0;z-index:50;background:rgba(250,246,239,.94);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(15,41,66,.05)}
+  .tabs-inner{max-width:1120px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:8px 12px}
+  .tab-btn{flex:0 0 auto;border:none;background:transparent;color:var(--muted);font-weight:600;font-size:.92rem;
+    padding:10px 16px;border-radius:10px;cursor:pointer;transition:.15s;white-space:nowrap;display:flex;align-items:center;gap:8px}
+  .tab-btn:hover{background:#efe7d9;color:var(--ink)}
+  .tab-btn.active{background:var(--navy);color:#fff}
+  .tab-btn .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .tab-btn[data-acc="a1"] .dot{background:var(--a1)} .tab-btn[data-acc="a2"] .dot{background:var(--a2)}
+  .tab-btn[data-acc="a3"] .dot{background:var(--a3)} .tab-btn[data-acc="a4"] .dot{background:var(--a4)}
+  .tab-btn[data-acc="ov"] .dot{background:var(--gold)}
+  /* Layout */
+  main{max-width:1120px;margin:0 auto;padding:30px 22px 80px}
+  .panel{display:none;animation:fade .35s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .lead{font-size:1.06rem;color:var(--muted);max-width:760px;margin:0 0 26px}
+  section.block{margin:0 0 34px}
+  h2.sec{font-size:1.02rem;text-transform:uppercase;letter-spacing:.12em;color:var(--rust);margin:0 0 4px;font-weight:800}
+  h2.sec.a2{color:var(--a2)} h2.sec.a3{color:var(--a3)} h2.sec.a4{color:var(--a4)}
+  h3.title{font-size:1.55rem;font-weight:800;margin:2px 0 16px;letter-spacing:-.01em}
+  p.body{max-width:800px}
+  /* Cards */
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:820px){.g2,.g3,.g4{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px;box-shadow:var(--shadow)}
+  .card h4{margin:0 0 6px;font-size:1.05rem}
+  .card .k{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:8px}
+  .card p{margin:0;font-size:.94rem;color:var(--muted)}
+  .card.accent{border-top:4px solid var(--rust)}
+  .card.accent.a2{border-top-color:var(--a2)} .card.accent.a3{border-top-color:var(--a3)} .card.accent.a4{border-top-color:var(--a4)}
+  .pill{display:inline-block;background:#efe7d9;color:var(--navy);font-weight:700;font-size:.74rem;padding:3px 10px;border-radius:20px;margin:0 6px 6px 0}
+  .callout{background:#fdf2ec;border-left:4px solid var(--rust);border-radius:0 12px 12px 0;padding:14px 18px;margin:16px 0;color:#7a3a26}
+  .callout.a3{background:#f1f6ea;border-left-color:var(--a3);color:#3d5527}
+  .callout.a2{background:#eef3f8;border-left-color:var(--a2);color:#20364b}
+  .quote{font-style:italic;color:var(--muted);border-left:3px solid var(--line);padding-left:16px;margin:18px 0;max-width:760px}
+  /* numbered steps */
+  .steps{counter-reset:s;display:grid;gap:12px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px 16px 60px;position:relative;box-shadow:var(--shadow)}
+  .step:before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:16px;width:30px;height:30px;border-radius:50%;
+    background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem}
+  .step h4{margin:0 0 3px;font-size:1rem}
+  .step p{margin:0;font-size:.9rem;color:var(--muted)}
+  /* waste table / generic table */
+  table.tbl{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);font-size:.9rem}
+  table.tbl th{background:var(--navy);color:#fff;text-align:left;padding:11px 14px;font-size:.82rem;letter-spacing:.04em}
+  table.tbl td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:top}
+  table.tbl tr:nth-child(even) td{background:#fbf8f2}
+  table.tbl td.hi{font-weight:700;color:var(--navy);white-space:nowrap}
+  /* connections */
+  .conn-wrap{margin-top:18px}
+  .conn-title{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .conn{display:flex;flex-wrap:wrap;gap:8px}
+  .conn button{border:1px solid var(--line);background:#fff;border-radius:22px;padding:7px 14px 7px 12px;cursor:pointer;font-size:.85rem;
+    font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px;transition:.15s;box-shadow:0 2px 8px rgba(15,41,66,.05)}
+  .conn button:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .conn button .cd{width:8px;height:8px;border-radius:50%}
+  .conn button[data-go="a1"] .cd{background:var(--a1)} .conn button[data-go="a2"] .cd{background:var(--a2)}
+  .conn button[data-go="a3"] .cd{background:var(--a3)} .conn button[data-go="a4"] .cd{background:var(--a4)}
+  .conn button .arrow{color:var(--muted);font-weight:800}
+  /* quiz */
+  .quiz{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+  .quiz .q{margin:0 0 18px}
+  .quiz .q:last-child{margin-bottom:0}
+  .quiz .qq{font-weight:700;margin:0 0 10px}
+  .quiz .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;
+    margin:6px 0;cursor:pointer;font-size:.92rem;transition:.12s}
+  .quiz .opt:hover{border-color:var(--rust-soft);background:#fdf7f3}
+  .quiz .opt.correct{background:#eaf5e2;border-color:var(--green);color:#33531c;font-weight:600}
+  .quiz .opt.wrong{background:#fbe9e4;border-color:var(--rust);color:#8a3120}
+  .quiz .fb{margin-top:8px;font-size:.88rem;display:none;padding:10px 12px;border-radius:8px;background:#f4f0e7;color:var(--muted)}
+  .quiz .fb.show{display:block}
+  /* calculators */
+  .calc{background:linear-gradient(160deg,#fff,#fbf8f2);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+  .calc h4{margin:0 0 4px;font-size:1.08rem}
+  .calc .desc{font-size:.88rem;color:var(--muted);margin:0 0 14px}
+  .calc .row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+  .calc .fld{display:flex;flex-direction:column;gap:4px}
+  .calc label{font-size:.76rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .calc input,.calc select{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:.95rem;width:130px;background:#fff}
+  .calc .out{margin-top:16px;background:var(--navy);color:#fff;border-radius:11px;padding:14px 16px;font-size:1.02rem}
+  .calc .out b{color:#ffd9c9;font-size:1.25rem}
+  .btn{background:var(--rust);color:#fff;border:none;border-radius:9px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:.92rem}
+  .btn:hover{background:#a83d22}
+  /* formula */
+  .formula{background:var(--navy);color:#fff;border-radius:12px;padding:16px 20px;font-size:1.12rem;font-weight:600;
+    text-align:center;letter-spacing:.02em;margin:14px 0;font-family:"Georgia",serif}
+  .formula small{display:block;color:#9fb1c2;font-size:.82rem;font-weight:400;margin-top:6px;font-family:inherit}
+  /* map */
+  .map-legend{display:flex;flex-wrap:wrap;gap:16px;margin:18px 0}
+  .map-legend div{display:flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem}
+  .map-legend .d{width:14px;height:14px;border-radius:4px}
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+  @media(max-width:820px){.flow{grid-template-columns:1fr}}
+  .flow .node{border-radius:14px;padding:16px;color:#fff;box-shadow:var(--shadow);cursor:pointer;transition:.15s}
+  .flow .node:hover{transform:translateY(-3px)}
+  .flow .node h4{margin:0 0 6px;font-size:1rem}
+  .flow .node ul{margin:6px 0 0;padding-left:18px;font-size:.82rem;opacity:.95}
+  .flow .node.n1{background:linear-gradient(160deg,#c0492b,#a83d22)}
+  .flow .node.n2{background:linear-gradient(160deg,#1a3a5c,#0f2942)}
+  .flow .node.n3{background:linear-gradient(160deg,#5a7d3c,#47632e)}
+  .flow .node.n4{background:linear-gradient(160deg,#8a5a9e,#6f477f)}
+  .thread{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:10px 0;box-shadow:var(--shadow)}
+  .thread h4{margin:0 0 6px;font-size:1rem;color:var(--navy)}
+  .thread p{margin:0;font-size:.9rem;color:var(--muted)}
+  .thread .tags{margin-top:10px}
+  /* misc */
+  .ref{font-size:.85rem;color:var(--muted)}
+  .ref a{word-break:break-all}
+  footer{max-width:1120px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);font-size:.82rem;border-top:1px solid var(--line)}
+  .plan-badge{display:inline-block;background:var(--navy);color:#fff;border-radius:8px;font-weight:800;padding:4px 9px;font-size:.78rem;margin-right:8px}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:820px){.twocol{grid-template-columns:1fr}}
+  .mini{font-size:.8rem;color:var(--muted);margin-top:6px}
+  details.acc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:0;margin:10px 0;overflow:hidden;box-shadow:var(--shadow)}
+  details.acc summary{cursor:pointer;padding:14px 18px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  details.acc summary::-webkit-details-marker{display:none}
+  details.acc summary:after{content:"+";font-size:1.3rem;color:var(--rust)}
+  details.acc[open] summary:after{content:"–"}
+  details.acc .inner{padding:0 18px 16px;font-size:.92rem;color:var(--muted)}
+  .highlight-flash{animation:flash 1.6s ease}
+  @keyframes flash{0%,100%{box-shadow:var(--shadow)}30%{box-shadow:0 0 0 4px var(--rust-soft)}}
+  /* --- Projeto de melhoria DMAIC (Aula 4) --- */
+  .scenario{background:linear-gradient(160deg,#1a3a5c,#0f2942);color:#fff;border-radius:16px;padding:22px 24px;box-shadow:var(--shadow);margin:6px 0 18px}
+  .scenario h4{margin:0 0 6px;font-size:1.2rem}
+  .scenario p{margin:0;color:#cdd8e2;font-size:.95rem;max-width:820px}
+  .scenario .tag{display:inline-block;background:rgba(255,255,255,.14);border-radius:20px;padding:4px 12px;font-size:.76rem;font-weight:700;margin:10px 8px 0 0}
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+  @media(max-width:820px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;box-shadow:var(--shadow)}
+  .kpi .v{font-size:1.5rem;font-weight:800;color:var(--a4);line-height:1.1}
+  .kpi .v.bad{color:var(--rust)} .kpi .v.good{color:var(--green)}
+  .kpi .l{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:4px}
+  .phase{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:12px 0;overflow:hidden}
+  .phase>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 18px}
+  .phase>summary::-webkit-details-marker{display:none}
+  .phase .letter{width:44px;height:44px;border-radius:11px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3rem;flex:0 0 auto;background:var(--a4)}
+  .phase.d .letter{background:#c0492b}.phase.me .letter{background:#b8934a}.phase.an .letter{background:#2f6db0}.phase.im .letter{background:#5a7d3c}.phase.co .letter{background:#8a5a9e}
+  .phase summary .htxt h4{margin:0;font-size:1.12rem}
+  .phase summary .htxt .ph{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+  .phase summary:after{content:"+";margin-left:auto;font-size:1.4rem;color:var(--muted)}
+  .phase[open] summary:after{content:"–"}
+  .phase .pc{padding:6px 20px 22px;border-top:1px solid var(--line)}
+  .phase .pc h5{font-size:.98rem;margin:16px 0 8px;color:var(--navy)}
+  .tool-chip{display:inline-block;background:#f0e7f5;color:#6f477f;font-weight:700;font-size:.72rem;padding:3px 10px;border-radius:20px;margin:0 6px 6px 0}
+  .chart{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 14px 10px;box-shadow:var(--shadow);margin:12px 0}
+  .chart .cap{font-size:.82rem;color:var(--muted);margin:0 0 6px;font-weight:600}
+  .chart svg{width:100%;height:auto;display:block}
+  .tmpl{border:2px dashed var(--a4);border-radius:12px;padding:16px;background:#fbf7fc;margin:14px 0}
+  .tmpl .th{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--a4);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .tmpl .th .badge{background:var(--a4);color:#fff;border-radius:5px;padding:2px 7px;font-size:.64rem;letter-spacing:.06em}
+  .a3grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:820px){.a3grid{grid-template-columns:1fr}}
+  .a3box{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff}
+  .a3box b{display:block;font-size:.78rem;color:var(--a4);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+  .a3box p,.a3box ul{margin:0;font-size:.85rem;color:var(--muted)}.a3box ul{padding-left:16px}
+  .why{counter-reset:w;display:grid;gap:8px}
+  .why .wr{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .why .wr .n{background:var(--a4);color:#fff;border-radius:6px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex:0 0 auto}
+  .why .wr p{margin:0;font-size:.88rem}
+  .rootcause{background:#f1f6ea;border-left:4px solid var(--green);border-radius:0 10px 10px 0;padding:12px 16px;margin-top:12px;font-weight:600;color:#3d5527}
+  svg .axis{stroke:#c9c1b2;stroke-width:1}
+  svg .gl{stroke:#eee4d3;stroke-width:1}
+  svg .lbl{font:600 11px sans-serif;fill:#5d6b7a}
+  svg .val{font:700 11px sans-serif;fill:#1d2733}
+  svg .cat{font:600 10.5px sans-serif;fill:#5d6b7a}
+  .legend-inline{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted);margin-top:4px}
+  .legend-inline span{display:inline-flex;align-items:center;gap:6px}
+  .legend-inline i{width:14px;height:4px;border-radius:2px;display:inline-block}
+  .tab-btn[data-acc="tf"] .dot{background:var(--gold)}
+  .checklist{display:grid;gap:8px;margin:12px 0}
+  .checklist label{display:flex;gap:11px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px 13px;font-size:.92rem;cursor:pointer;box-shadow:var(--shadow)}
+  .checklist input{margin-top:2px;width:17px;height:17px;accent-color:var(--a4);flex:0 0 auto}
+  .checklist input:checked ~ span{text-decoration:line-through;color:var(--muted)}
+  .journey{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+  @media(max-width:820px){.journey{grid-template-columns:1fr}}
+  .journey .jc{border-radius:13px;padding:15px;color:#fff;box-shadow:var(--shadow);cursor:pointer;transition:.15s;position:relative}
+  .journey .jc:hover{transform:translateY(-3px)}
+  .journey .jc .step-n{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85;font-weight:700}
+  .journey .jc h4{margin:3px 0 5px;font-size:1rem}
+  .journey .jc p{margin:0;font-size:.82rem;opacity:.95}
+  .journey .jc.j1{background:linear-gradient(160deg,#c0492b,#a83d22)}
+  .journey .jc.j2{background:linear-gradient(160deg,#1a3a5c,#0f2942)}
+  .journey .jc.j3{background:linear-gradient(160deg,#5a7d3c,#47632e)}
+  .journey .jc.j4{background:linear-gradient(160deg,#8a5a9e,#6f477f)}
+  .a3box p.prompt{font-style:italic;color:#8a5a9e}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="eyebrow">Formação Executiva · Operações & Logística</div>
+    <h1>Gerenciamento Lean de Processos</h1>
+    <p class="sub">Ambiente de aprendizagem interativo — pensamento, método e ferramentas para melhoria contínua.</p>
+    <p class="prof">Prof. Dr. Thiago Lima · COPPEAD/UFRJ</p>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-inner" id="tabs">
+    <button class="tab-btn active" data-tab="ov" data-acc="ov"><span class="dot"></span>Visão Geral</button>
+    <button class="tab-btn" data-tab="a1" data-acc="a1"><span class="dot"></span>Aula 1 · Lean Thinking</button>
+    <button class="tab-btn" data-tab="a2" data-acc="a2"><span class="dot"></span>Aula 2 · Toyota Kata</button>
+    <button class="tab-btn" data-tab="a3" data-acc="a3"><span class="dot"></span>Aula 3 · Supply Chain &amp; ROIC</button>
+    <button class="tab-btn" data-tab="a4" data-acc="a4"><span class="dot"></span>Aula 4 · Ferramentas de Qualidade</button>
+    <button class="tab-btn" data-tab="tf" data-acc="tf"><span class="dot"></span>★ Trabalho Final</button>
+  </div>
+</nav>
+
+<main>
+<!-- ================= VISÃO GERAL ================= -->
+<section class="panel active" id="ov">
+  <p class="lead">Quatro encontros que caminham juntos: da <b>mentalidade</b> (por que o Lean funciona) ao <b>método</b> (como aprender e melhorar cientificamente), passando pela <b>lógica de valor</b> (como a operação vira resultado financeiro) e pelas <b>ferramentas</b> (como controlar a qualidade na fonte). Use as abas — e siga as <b>conexões</b> em cada aula.</p>
+
+  <section class="block">
+    <h2 class="sec">Planejamento</h2>
+    <h3 class="title">As quatro aulas</h3>
+    <table class="tbl">
+      <thead><tr><th>Sessão</th><th>Assunto</th><th>Ideia-chave</th></tr></thead>
+      <tbody>
+        <tr><td class="hi"><span class="plan-badge">1</span>Lean Thinking &amp; Management</td><td>O que é Lean, 5 princípios, os 8 desperdícios</td><td>Lean é uma <b>lógica de fluxo</b> orientada pelo valor do cliente — começa pela evolução do elemento humano.</td></tr>
+        <tr><td class="hi"><span class="plan-badge">2</span>Toyota Kata</td><td>Pensamento científico, hábitos, rotina de melhoria</td><td>Melhorar é um <b>método praticável</b>: condição-alvo, experimentos e coaching.</td></tr>
+        <tr><td class="hi"><span class="plan-badge">3</span>Lean Supply Chain &amp; ROIC</td><td>Capacidade, Little's Law, métricas, árvore ROIC</td><td>Cada decisão operacional é uma <b>decisão de capital</b> — e reaparece no ROIC/EVA.</td></tr>
+        <tr><td class="hi"><span class="plan-badge">4</span>Ferramentas de Qualidade</td><td>7 ferramentas + ferramentas Lean de qualidade</td><td>Qualidade se constrói na fonte, com <b>ferramentas certas para cada finalidade</b>.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">O fio condutor</h2>
+    <h3 class="title">Como as aulas se conectam</h3>
+    <div class="map-legend">
+      <div><span class="d" style="background:var(--a1)"></span>Mentalidade</div>
+      <div><span class="d" style="background:var(--a2)"></span>Método</div>
+      <div><span class="d" style="background:var(--a3)"></span>Valor</div>
+      <div><span class="d" style="background:var(--a4)"></span>Ferramentas</div>
+    </div>
+    <div class="flow">
+      <div class="node n1" data-go="a1"><h4>1 · Ver o desperdício</h4><ul><li>Cliente define valor</li><li>Muda, Mura, Muri</li><li>8 desperdícios</li></ul></div>
+      <div class="node n2" data-go="a2"><h4>2 · Aprender a melhorar</h4><ul><li>Sistema 1 vs. 2</li><li>Pensamento científico</li><li>Rotina Kata</li></ul></div>
+      <div class="node n3" data-go="a3"><h4>3 · Traduzir em valor</h4><ul><li>Fluxo &amp; gargalo</li><li>Little's Law</li><li>Árvore ROIC / EVA</li></ul></div>
+      <div class="node n4" data-go="a4"><h4>4 · Garantir qualidade</h4><ul><li>7 ferramentas</li><li>Poka-Yoke, A3, 5 Porquês</li><li>Controle na fonte</li></ul></div>
+    </div>
+
+    <div style="margin-top:22px">
+      <div class="thread"><h4>Desperdício de estoque → Little's Law → ROIC</h4><p>O 8º desperdício “estoque” (Aula 1) é medido pela Little's Law como WIP e tempo de fluxo (Aula 3), e reaparece como capital investido na árvore ROIC (Aula 3).</p>
+        <div class="tags conn"><button data-go="a1"><span class="cd"></span>Aula 1 · Estoque</button><button data-go="a3"><span class="cd"></span>Aula 3 · Little's Law &amp; ROIC</button></div></div>
+      <div class="thread"><h4>“Pular para a solução” (Sistema 1) → PDSA/A3</h4><p>O viés de saltar para conclusões (Aulas 1 e 2) é combatido pelo pensamento científico do Kata (Aula 2) e materializado em ferramentas como A3, 5 Porquês e DMAIC (Aula 4).</p>
+        <div class="tags conn"><button data-go="a2"><span class="cd"></span>Aula 2 · Pensamento científico</button><button data-go="a4"><span class="cd"></span>Aula 4 · A3 / 5 Porquês</button></div></div>
+      <div class="thread"><h4>Defeitos → Jidoka &amp; Poka-Yoke → resultado</h4><p>O desperdício “defeitos” (Aula 1) ataca-se com qualidade na fonte — Jidoka, Poka-Yoke, CEP (Aula 4) — reduzindo retrabalho e melhorando o lucro/ROIC (Aula 3).</p>
+        <div class="tags conn"><button data-go="a1"><span class="cd"></span>Aula 1 · Defeitos</button><button data-go="a4"><span class="cd"></span>Aula 4 · Jidoka/Poka-Yoke</button><button data-go="a3"><span class="cd"></span>Aula 3 · Impacto no lucro</button></div></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Referências do curso</h2>
+    <h3 class="title">Leituras e materiais</h3>
+    <div class="grid g2">
+      <div class="card"><div class="k">Livros base</div><p>Womack &amp; Jones — <i>Lean Thinking</i> e <i>The Machine That Changed the World</i>; Rother — <i>Toyota Kata</i>; Liker — <i>The Toyota Way</i>; Kahneman — <i>Rápido e Devagar</i>.</p></div>
+      <div class="card"><div class="k">Do autor</div><p>Thiago Lima — <i>Excelência Operacional: da Estratégia à Execução</i>; <i>A Interface entre Supply Chain e Finanças Corporativas</i>; <i>Contratação e Gestão de Fornecedores Estratégicos</i> (Atena Editora).</p></div>
+    </div>
+  </section>
+</section>
+
+<!-- ================= AULA 1 ================= -->
+<section class="panel" id="a1">
+  <h2 class="sec">Aula 1</h2>
+  <h3 class="title">Lean Thinking &amp; Lean Management</h3>
+  <p class="lead">Lean é a <b>busca sistemática da perfeição</b> por meio de mudanças incrementais. Antes de automatizar processos ou redesenhar fluxos, a verdadeira jornada Lean começa pela <b>evolução do elemento humano</b>.</p>
+
+  <section class="block">
+    <h2 class="sec">Fundamento</h2>
+    <h3 class="title">O que é Lean e de onde vem</h3>
+    <div class="grid g3">
+      <div class="card accent"><div class="k">Kaizen</div><h4>改善 = Kai + Zen</h4><p>“Mudar para melhor”: melhoria contínua como disciplina diária, não como projeto pontual.</p></div>
+      <div class="card accent"><div class="k">Origem</div><h4>Sistema Toyota</h4><p>Nascido da sobrevivência do pós-guerra, tornou-se a empresa mais estudada do mundo (Ohno, Womack, Jones, Liker).</p></div>
+      <div class="card accent"><div class="k">Distinção-chave</div><h4>Thinking ≠ Management</h4><p>A mentalidade (aspectos invisíveis) não é o mesmo que o uso de ferramentas. Sem cultura, as ferramentas falham.</p></div>
+    </div>
+    <div class="callout"><b>A gestão sob a ótica de sistemas.</b> Sistemas organizacionais são altamente complexos. Quanto mais complexo o sistema, maior a probabilidade de falhas e erros. Não basta resolver problemas de forma isolada e sem senso de direção — é preciso cultivar uma cultura de aprendizado constante.</div>
+    <div class="quote">“Os que se encantam com a prática sem a ciência são como os timoneiros que entram no navio sem timão nem bússola, nunca tendo certeza do seu destino.” — Leonardo da Vinci</div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Os 5 princípios</h2>
+    <h3 class="title">Passos para implantação</h3>
+    <div class="steps">
+      <div class="step"><h4>Especificar o valor</h4><p>A partir da visão do cliente, expresso em termos de um produto/serviço específico. Tudo que o cliente não reconhece como valor é desperdício.</p></div>
+      <div class="step"><h4>Mapear a cadeia de valor</h4><p>Mapeie todos os passos do processo, identificando as atividades que agregam valor e as que não agregam.</p></div>
+      <div class="step"><h4>Estabelecer o fluxo</h4><p>Faça produtos, serviços e informações fluírem do início ao fim, sem interrupções nem estoques desnecessários.</p></div>
+      <div class="step"><h4>Implementar a estratégia Pull</h4><p>“Puxar” em vez de “empurrar”: o processo responde aos sinais reais da necessidade do cliente.</p></div>
+      <div class="step"><h4>Trabalhar para a perfeição</h4><p>Elimine continuamente os desperdícios, mantendo as atividades que agregam valor e a qualidade construída em cada etapa.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Diagnóstico</h2>
+    <h3 class="title">Muda, Mura e Muri</h3>
+    <p class="body">Ohno apontava três problemas a eliminar. <b>Muda</b> é o mais conhecido — mas frequentemente é consequência dos outros dois. Em muitas operações brasileiras, reduzir <b>mura</b> e <b>muri</b> é o caminho mais rápido para reduzir muda, sem investimento adicional em ativos.</p>
+    <div class="grid g3">
+      <div class="card accent"><div class="k">Muda · Desperdício</div><p>Atividade que consome recursos sem agregar valor. É o sintoma mais visível, mas raramente a causa-raiz.<br><span class="mini">Ex.: estoque excessivo entre máquinas.</span></p></div>
+      <div class="card accent"><div class="k">Mura · Desnivelamento</div><p>Variabilidade e oscilação na carga de trabalho; picos não suavizados; fluxo errático.<br><span class="mini">Ex.: 70% da produção nos últimos 10 dias.</span></p></div>
+      <div class="card accent"><div class="k">Muri · Sobrecarga</div><p>Pessoas, máquinas ou rotas além da capacidade razoável. Gera defeitos, quebras, acidentes — e mais muda.<br><span class="mini">Ex.: hora extra crônica para entregar.</span></p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Núcleo da aula</h2>
+    <h3 class="title">Os 8 desperdícios em operações e logística</h3>
+    <table class="tbl">
+      <thead><tr><th>Desperdício</th><th>Exemplo real na operação</th></tr></thead>
+      <tbody>
+        <tr><td class="hi">Superprodução</td><td>Produzir 5.000 unidades porque o lote econômico recomenda, sem demanda firme; CD comprando 6 meses de estoque para “aproveitar” desconto.</td></tr>
+        <tr><td class="hi">Espera</td><td>Operador parado entre setups; caminhão 4 h na fila do armazém; contêiner parado no porto aguardando documentação.</td></tr>
+        <tr><td class="hi">Transporte</td><td>Material atravessando três galpões; caminhão voltando vazio do CD; transbordo desnecessário entre modais.</td></tr>
+        <tr><td class="hi">Processamento excessivo</td><td>Inspeção 100% após processo com CEP estável; tripla embalagem em produto robusto; relatório que ninguém lê.</td></tr>
+        <tr><td class="hi">Estoque</td><td>Seis meses de matéria-prima; WIP empilhado entre máquinas; CD com 90 dias de produto acabado.</td></tr>
+        <tr><td class="hi">Movimento</td><td>Operador caminhando 15 m por ciclo para buscar ferramenta; conferente percorrendo o galpão sem rota otimizada.</td></tr>
+        <tr><td class="hi">Defeitos</td><td>Retrabalho de peças fora de cota; pedido despachado com SKU errado; carga avariada; nota fiscal com erro.</td></tr>
+        <tr><td class="hi">Potencial humano</td><td>Ignorar sugestões de quem opera há 10 anos; deixar mecânicos sem voz; descartar conhecimento de motoristas sobre rotas.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Atividade em grupo</h2>
+    <h3 class="title">Caça aos desperdícios · 45 min</h3>
+    <div class="steps">
+      <div class="step"><h4>Escolham um processo · 5 min</h4><p>Um processo concreto e específico (ex.: recebimento num CD, troca de turno, expedição no e-commerce).</p></div>
+      <div class="step"><h4>Listem os 8 desperdícios · 15 min</h4><p>Ao menos uma manifestação concreta de cada desperdício no processo escolhido, anotada em A3/flipchart.</p></div>
+      <div class="step"><h4>Priorizem 3 desperdícios · 10 min</h4><p>Os 3 de maior impacto em custo, prazo, qualidade ou satisfação — com argumento, não palpite.</p></div>
+      <div class="step"><h4>Proponham 1 contramedida · 15 min</h4><p>Uma primeira contramedida para cada um — pode ser apenas “observar com mais detalhe” ou “medir antes de agir”.</p></div>
+    </div>
+    <div class="callout"><b>Regra de ouro do Lean iniciante:</b> em dúvida sobre a contramedida, a resposta é quase sempre a mesma — <b>ir ao gemba e observar com mais detalhe, antes de agir</b>. Soluções vêm depois de fatos medidos, não antes.</div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Revisão</h2>
+    <h3 class="title">Quiz da Aula 1</h3>
+    <div class="quiz" data-quiz="q1"></div>
+  </section>
+
+  <div class="conn-wrap">
+    <div class="conn-title"><span>◆</span> Conexões desta aula</div>
+    <div class="conn">
+      <button data-go="a2"><span class="cd"></span>“Observar antes de agir” vira método <span class="arrow">→</span> Kata</button>
+      <button data-go="a3"><span class="cd"></span>Estoque &amp; espera <span class="arrow">→</span> Little's Law</button>
+      <button data-go="a4"><span class="cd"></span>Defeitos <span class="arrow">→</span> Ferramentas de qualidade</button>
+      <button data-go="a2"><span class="cd"></span>Potencial humano <span class="arrow">→</span> Cultura &amp; segurança psicológica</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AULA 2 ================= -->
+<section class="panel" id="a2">
+  <h2 class="sec a2">Aula 2</h2>
+  <h3 class="title">Toyota Kata — o método da melhoria</h3>
+  <p class="lead">Se o método Lean é cientificamente sólido e os resultados não aparecem, <b>não é o método — é a prática que precisa ajustar</b>. O Toyota Kata reúne duas coisas: um <b>padrão de pensamento científico</b> e <b>técnicas de prática deliberada</b>, como nos esportes e na música.</p>
+
+  <section class="block">
+    <h2 class="sec a2">Por que é difícil melhorar</h2>
+    <h3 class="title">Como pensamos e decidimos</h3>
+    <div class="grid g2">
+      <div class="card accent a2"><div class="k">Sistema 1 · rápido</div><p>Inconsciente, instintivo e emocional, automático, baixo consumo de energia, coerência associativa. O cérebro <b>prefere coerência à precisão</b> e preenche lacunas com suposições — criando ilusão de compreensão. (Kahneman)</p></div>
+      <div class="card accent a2"><div class="k">Sistema 2 · devagar</div><p>Consciente, exige concentração, lento e “preguiçoso”, alto consumo de energia, controlado. É o sistema do raciocínio deliberado — e o que o Lean precisa ativar.</p></div>
+    </div>
+    <div class="callout a2"><b>Leia o que você vê.</b> Diante de informação parcial, “pulamos para conclusões” (jumping to conclusions). A influência da maioria (efeito Asch) também distorce julgamentos — e afeta diretamente a tomada de decisão e a melhoria contínua.</div>
+    <table class="tbl">
+      <thead><tr><th>Comportamento automático (Sistema 1)</th><th>Impacto na implementação Lean</th></tr></thead>
+      <tbody>
+        <tr><td class="hi">“Sempre fizemos assim”</td><td>Resistência à mudança; apego ao status quo.</td></tr>
+        <tr><td class="hi">“Vamos logo para a solução”</td><td>Desconsideração da análise de causa-raiz.</td></tr>
+        <tr><td class="hi">“A culpa é de outro setor”</td><td>Falta de visão sistêmica e de responsabilização compartilhada.</td></tr>
+        <tr><td class="hi">“Não temos tempo para isso”</td><td>Rejeição ao PDSA, mapeamento e testes de hipóteses.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="block">
+    <h2 class="sec a2">Mudança de hábito</h2>
+    <h3 class="title">Neuroplasticidade e cultura</h3>
+    <div class="grid g3">
+      <div class="card"><div class="k">Hábitos</div><h4>Não brigue — substitua</h4><p>Velhos hábitos custam a morrer, e os novos também. Não se luta contra o hábito; substitui-se por um novo, sustentado deliberadamente até virar automático.</p></div>
+      <div class="card"><div class="k">Neuroplasticidade</div><h4>Novas trilhas mentais</h4><p>Reconhecer que o comportamento automático não é mais adequado e sustentar o novo até que ele se torne o novo padrão.</p></div>
+      <div class="card"><div class="k">Cultura</div><h4>Segurança psicológica</h4><p>Poder dizer “eu não sei, mas meu plano para descobrir é…”. Sem segurança psicológica, não há experimentação nem melhoria contínua.</p></div>
+    </div>
+    <div class="callout a2"><b>Pensamento científico (Popper).</b> Método hipotético-dedutivo: rotina intencional entre “o que pensamos que vai acontecer” (teoria), “o que realmente aconteceu” (evidência) e <b>o que aprendemos com a diferença</b>. É a mesma lógica de PDCA/PDSA, DMAIC e do Modelo de Melhoria Kata.</div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec a2">O modelo</h2>
+    <h3 class="title">Os 4 passos do Modelo de Melhoria Kata</h3>
+    <div class="steps">
+      <div class="step"><h4>Defina a direção ou desafio</h4><p>A visão de longo prazo que orienta todos os ciclos de melhoria.</p></div>
+      <div class="step"><h4>Avalie a situação atual</h4><p>Compreenda a condição real de hoje com fatos e medições — ir e ver.</p></div>
+      <div class="step"><h4>Defina a próxima condição-alvo</h4><p>Um estado desejado, específico e datado, entre a situação atual e o desafio.</p></div>
+      <div class="step"><h4>Conduza experimentos rumo à condição-alvo</h4><p>Esforços de aprendizagem iterativa (PDSA) para superar obstáculos, um de cada vez.</p></div>
+    </div>
+    <div class="quote">Experimentos: esforços voltados para mover a organização na direção da condição-alvo por meio da <b>aprendizagem iterativa</b>.</div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec a2">A rotina de coaching</h2>
+    <h3 class="title">As “5Q” do Kata — Card 1</h3>
+    <div class="twocol">
+      <div class="card accent a2"><div class="k">Frente · planejar o próximo passo</div>
+        <p>1) Qual é a condição-alvo?<br>2) Qual é a condição real agora?<br>3) Que obstáculos impedem de atingir a condição-alvo? Qual você aborda agora?<br>4) Qual é seu próximo passo? O que espera aprender?<br>5) Quando podemos ir e ver o que aprendemos?</p></div>
+      <div class="card accent a2"><div class="k">Verso · refletir sobre o passo dado</div>
+        <p>1) O que você planejou como último passo?<br>2) O que você esperava?<br>3) O que realmente aconteceu?<br>4) O que você aprendeu?</p></div>
+    </div>
+    <details class="acc"><summary>Exemplo aplicado — reduzir o tempo de triagem no pronto-socorro</summary>
+      <div class="inner"><b>Condição-alvo:</b> reduzir a triagem média de 18 para 8 minutos, com segurança e qualidade. <b>Condição atual:</b> 18 min, com grande variação (10–25 min) nos horários de pico. <b>Obstáculos:</b> falta de padronização do protocolo, sistema lento com duplicação de registros, desalinhamento de turnos com o volume — abordando agora a falta de padronização. <b>Próximo passo:</b> testar um checklist padronizado de triagem com os enfermeiros no plantão da manhã.</div>
+    </details>
+    <div class="callout a2"><b>Coaching Kata:</b> o mentor (treinador/professor) conduz o pupilo pela rotina, ligando a condição atual à próxima condição-alvo. Um modelo sozinho não é suficiente — é preciso prática deliberada e coaching constante.</div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec a2">Revisão</h2>
+    <h3 class="title">Quiz da Aula 2</h3>
+    <div class="quiz" data-quiz="q2"></div>
+  </section>
+
+  <div class="conn-wrap">
+    <div class="conn-title"><span>◆</span> Conexões desta aula</div>
+    <div class="conn">
+      <button data-go="a1"><span class="cd"></span>Combate o viés de “pular para a solução” <span class="arrow">→</span> Regra de ouro</button>
+      <button data-go="a4"><span class="cd"></span>PDSA/Kata materializa-se em <span class="arrow">→</span> A3, 5 Porquês, DMAIC</button>
+      <button data-go="a3"><span class="cd"></span>Condição-alvo mensurável <span class="arrow">→</span> Métricas de processo</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AULA 3 ================= -->
+<section class="panel" id="a3">
+  <h2 class="sec a3">Aula 3</h2>
+  <h3 class="title">Lean Supply Chain, Fluxo &amp; a Árvore ROIC</h3>
+  <p class="lead">Cada decisão na cadeia de suprimentos é, no fundo, uma <b>decisão de capital</b>. Lotes, prazos, fornecedores e portfólio atravessam o balanço e reaparecem como ROIC e EVA. Esta aula constrói o dicionário comum entre operações e finanças.</p>
+
+  <section class="block">
+    <h2 class="sec a3">Capacidade &amp; fluxo</h2>
+    <h3 class="title">Little's Law</h3>
+    <p class="body">A gestão da capacidade lida com os descompassos entre oferta e demanda. A Lei de Little relaciona matematicamente estoque, taxa de processamento e tempo de fluxo — permitindo estimar quanto tempo um item permanece em processo.</p>
+    <div class="formula">Inventário (I) = Flow Rate (R) × Flow Time (T)<small>Estoque em processo = taxa de saída × tempo de fluxo</small></div>
+    <div class="calc" data-calc="little">
+      <h4>Calculadora — Little's Law</h4>
+      <p class="desc">Preencha dois valores e calcule o terceiro (deixe em branco o que quer descobrir).</p>
+      <div class="row">
+        <div class="fld"><label>Inventário (I)</label><input type="number" id="li_I" placeholder="ex.: 6"></div>
+        <div class="fld"><label>Flow Rate (R)</label><input type="number" id="li_R" placeholder="ex.: 0.5"></div>
+        <div class="fld"><label>Flow Time (T)</label><input type="number" id="li_T" placeholder="ex.: 12"></div>
+        <button class="btn" onclick="calcLittle()">Calcular</button>
+      </div>
+      <div class="out" id="li_out">Ex. Starbucks: 30 clientes/h (½ por min) e 6 na fila → tempo de espera = 12 min.</div>
+    </div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card"><div class="k">Aplicação financeira</div><h4>Samsung</h4><p>Vende US$600 mi/ano; estoque de acabados US$90 mi. Flow time = 90/600 = 0,15 ano ≈ <b>1,8 mês</b> de ciclo.</p></div>
+      <div class="card"><div class="k">Aplicação em serviços</div><h4>Centro cirúrgico</h4><p>6 pacientes/dia; tempo médio = 0,8×4 + 0,2×8 = 4,8 dias. Inventário = 6×4,8 ≈ <b>29 leitos</b> de ocupação média.</p></div>
+      <div class="card"><div class="k">Aplicação em serviços</div><h4>Disney / Little's Law</h4><p>Taxa de saída de uma atração e fila média permitem prever o tempo de espera do visitante.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec a3">Vocabulário do processo</h2>
+    <h3 class="title">Métricas centrais</h3>
+    <div class="grid g2">
+      <div class="card"><div class="k">Capacidade</div><p>1 / tempo de processamento (por trabalhador). Com “n” recursos: n / tempo de processamento.</p></div>
+      <div class="card"><div class="k">Taxa de processamento (Flow Rate)</div><p>Quantidade entregue por unidade de tempo = <b>menor valor entre demanda e capacidade</b>.</p></div>
+      <div class="card"><div class="k">Gargalo (bottleneck)</div><p>Etapa do processo com <b>menor capacidade</b> — define o ritmo do sistema todo.</p></div>
+      <div class="card"><div class="k">Cycle Time</div><p>1 / taxa de processamento — tempo entre duas unidades consecutivas.</p></div>
+      <div class="card"><div class="k">Utilização</div><p>Flow Rate / Capacidade. Tempo ocioso = cycle time − tempo de processamento.</p></div>
+      <div class="card"><div class="k">Takt Time</div><p>Tempo líquido disponível / demanda do cliente — o “batimento” que a produção deve seguir.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec a3">Exercício resolvido</h2>
+    <h3 class="title">Fluxo em linha — 6 estações</h3>
+    <p class="body">Tempos de processamento por estação (min/unid): 3 · 5 · 2 · 3 · <b>6</b> · 2.</p>
+    <table class="tbl">
+      <thead><tr><th>Métrica</th><th>Resultado</th><th>Como</th></tr></thead>
+      <tbody>
+        <tr><td class="hi">Gargalo</td><td>Estação 5 (6 min)</td><td>Maior tempo de processamento → menor capacidade (10 unid/h).</td></tr>
+        <tr><td class="hi">Capacidade global</td><td>10 unid/h</td><td>Capacidade do gargalo (60/6).</td></tr>
+        <tr><td class="hi">Flow Rate</td><td>1/6 unid/min</td><td>Mínimo entre demanda (acima da capacidade) e capacidade.</td></tr>
+        <tr><td class="hi">Cycle Time</td><td>6 min</td><td>1 / flow rate.</td></tr>
+        <tr><td class="hi">Labor Content</td><td>21 min</td><td>Soma dos tempos: 3+5+2+3+6+2.</td></tr>
+        <tr><td class="hi">Tempo ocioso total</td><td>15 min</td><td>Σ (cycle time − tempo de cada estação).</td></tr>
+        <tr><td class="hi">Utilização média</td><td>≈ 58,3%</td><td>Labor Content / (Labor Content + Idle Time) = 21/36.</td></tr>
+      </tbody>
+    </table>
+    <details class="acc"><summary>Caso Subway — análise de processo e nivelamento</summary>
+      <div class="inner">3 estações (37 · 46 · 37 s). Gargalo = estação 2 → capacidade do processo ≈ <b>78,3 sanduíches/h</b>. Com demanda de 50/h, flow rate = 50/h e utilização média ≈ 55,6%. Para demanda de 80/h: Takt Time = 3600/80 = <b>45 s</b>; conteúdo de trabalho = 120 s; recursos = 120/45 ≈ 2,67 → sugestão inicial de <b>3 recursos</b>.</div>
+    </details>
+  </section>
+
+  <section class="block">
+    <h2 class="sec a3">Da operação ao valor</h2>
+    <h3 class="title">Estratégia de operações &amp; vantagem competitiva</h3>
+    <p class="body">A estratégia de operações traduz metas de alto nível (líder de custo, inovador) em decisões coerentes. Uma forma de expressá-la:</p>
+    <div class="formula">V = C × ( A + P )<small>Valor = Capacidades × (Ativos + Processos)</small></div>
+    <div class="grid g2">
+      <div class="card"><div class="k">Willingness to Pay</div><h4>WTP</h4><p>O preço máximo que o cliente aceita pagar. No “value stick”: WTP − Preço = encantamento do cliente; Preço − Custo = margem; Custo − WTS = excedente do fornecedor.</p></div>
+      <div class="card"><div class="k">Vantagem competitiva</div><h4>Ser diferente</h4><p>VC = (WTP − Custo)<sub>sua empresa</sub> − (WTP − Custo)<sub>concorrente</sub>. Exige criar <b>assimetria</b> no WTP e/ou no Custo — fazer coisas diferentes.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec a3">O núcleo desta aula</h2>
+    <h3 class="title">A árvore ROIC</h3>
+    <p class="body">O objetivo das operações é criar valor. Examinar o sistema operacional pela relação entre o <b>ROIC</b> e as principais variáveis operacionais dá uma perspectiva inequívoca dos resultados e um caminho de melhoria.</p>
+    <div class="formula">ROIC = NOPLAT / Capital Investido<br>EVA = (ROIC − WACC) × Capital Investido<small>ROIC &gt; WACC → EVA positivo → gerando valor &nbsp;|&nbsp; ROIC &lt; WACC → EVA negativo → destruindo valor</small></div>
+    <div class="steps">
+      <div class="step"><h4>Construa a visão financeira do ROIC</h4><p>Retorno (NOPLAT) sobre o capital investido (PL + dívida − caixa).</p></div>
+      <div class="step"><h4>Identifique as variáveis operacionais</h4><p>Principais drivers de receita e de custo que mais impactam o valor.</p></div>
+      <div class="step"><h4>Expanda gradualmente as ramificações</h4><p>Da receita (flow rate × preço) e dos custos (fixos + variáveis) até os parâmetros de chão de fábrica.</p></div>
+      <div class="step"><h4>Insira os dados na planilha</h4><p>Informações da operação e financeiras, ligando causa operacional a efeito financeiro.</p></div>
+      <div class="step"><h4>Torne o ROIC uma ferramenta de decisão</h4><p>Análises de sensibilidade orientadas por dados sobre melhorias e reduções de custo.</p></div>
+    </div>
+    <div class="callout a3"><b>Sensibilidade — caso Subway (planilha da aula).</b> Uma melhoria de <b>10% no tempo de processamento do gargalo</b> (46 → 41,4 s) eleva a capacidade de ~78 para ~87 sanduíches/h. Com receita R$6, custo R$1,50, 4 funcionários (R$15/h) e custo fixo R$250/h, o lucro/hora salta de R$42,17 para R$81,30 — <b>+92,8%</b>. O mesmo raciocínio, aplicado à árvore, leva a um ROIC de <b>≈17,8%</b> no exemplo (capital investido R$3 mi).</div>
+    <div class="calc" data-calc="profit">
+      <h4>Calculadora — impacto de melhoria no lucro/hora</h4>
+      <p class="desc">Modelo do caso Subway. Ajuste os parâmetros e a % de melhoria no tempo do gargalo.</p>
+      <div class="row">
+        <div class="fld"><label>Tempo gargalo (s)</label><input type="number" id="pf_t" value="46"></div>
+        <div class="fld"><label>Demanda (/h)</label><input type="number" id="pf_d" value="100"></div>
+        <div class="fld"><label>Receita (R$/un)</label><input type="number" id="pf_r" value="6"></div>
+        <div class="fld"><label>Custo (R$/un)</label><input type="number" id="pf_c" value="1.5"></div>
+        <div class="fld"><label>Func. × salário/h</label><input type="number" id="pf_s" value="60"></div>
+        <div class="fld"><label>Custo fixo (R$/h)</label><input type="number" id="pf_f" value="250"></div>
+        <div class="fld"><label>Melhoria (%)</label><input type="number" id="pf_m" value="10"></div>
+        <button class="btn" onclick="calcProfit()">Calcular</button>
+      </div>
+      <div class="out" id="pf_out">Clique em “Calcular” para ver o lucro antes/depois e a variação percentual.</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec a3">Revisão</h2>
+    <h3 class="title">Quiz da Aula 3</h3>
+    <div class="quiz" data-quiz="q3"></div>
+  </section>
+
+  <div class="conn-wrap">
+    <div class="conn-title"><span>◆</span> Conexões desta aula</div>
+    <div class="conn">
+      <button data-go="a1"><span class="cd"></span>Estoque/WIP mede o desperdício <span class="arrow">→</span> Aula 1</button>
+      <button data-go="a2"><span class="cd"></span>Condição-alvo usa métricas <span class="arrow">→</span> Kata</button>
+      <button data-go="a4"><span class="cd"></span>Defeitos no gargalo <span class="arrow">→</span> CEP &amp; Poka-Yoke</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AULA 4 ================= -->
+<section class="panel" id="a4">
+  <h2 class="sec a4">Aula 4</h2>
+  <h3 class="title">Ferramentas de Qualidade</h3>
+  <p class="lead">Depois de ver o desperdício (Aula 1), aprender a melhorar (Aula 2) e traduzir em valor (Aula 3), chega a caixa de ferramentas. A qualidade se constrói <b>na fonte</b> — e cada ferramenta serve a uma finalidade: coletar fatos, encontrar a causa, ou prevenir o erro.</p>
+  <p class="ref">Referência de apoio desta aula (conversa Gemini): <a href="https://gemini.google.com/share/96f09230bd05" target="_blank" rel="noopener">gemini.google.com/share/96f09230bd05</a></p>
+
+  <section class="block">
+    <h2 class="sec a4">Base clássica</h2>
+    <h3 class="title">As 7 ferramentas da qualidade</h3>
+    <div class="grid g3">
+      <div class="card accent a4"><div class="k">Coletar dados</div><h4>Folha de verificação</h4><p>Formulário padronizado para registrar ocorrências de forma organizada — a base de todos os fatos.</p></div>
+      <div class="card accent a4"><div class="k">Priorizar</div><h4>Diagrama de Pareto</h4><p>Regra 80/20: separa os “poucos vitais” dos “muitos triviais”. Onde concentrar o esforço.</p></div>
+      <div class="card accent a4"><div class="k">Analisar causa</div><h4>Ishikawa (espinha de peixe)</h4><p>Organiza causas potenciais em 6M: Método, Máquina, Mão de obra, Material, Medição, Meio ambiente.</p></div>
+      <div class="card accent a4"><div class="k">Ver a distribuição</div><h4>Histograma</h4><p>Mostra a forma, a centralidade e a dispersão dos dados — revela variabilidade (mura).</p></div>
+      <div class="card accent a4"><div class="k">Relacionar variáveis</div><h4>Diagrama de dispersão</h4><p>Testa a correlação entre duas variáveis — passo antes de afirmar causa e efeito.</p></div>
+      <div class="card accent a4"><div class="k">Monitorar</div><h4>Cartas de controle (CEP)</h4><p>Distingue variação comum de variação especial ao longo do tempo — quando (não) agir.</p></div>
+      <div class="card accent a4"><div class="k">Mapear</div><h4>Fluxograma</h4><p>Torna o processo visível passo a passo — pré-requisito para enxergar desperdício e gargalo.</p></div>
+    </div>
+    <div class="callout a4"><b>Sequência típica:</b> Fluxograma (entender) → Folha de verificação (medir) → Pareto (priorizar) → Ishikawa + 5 Porquês (causa) → contramedida → Cartas de controle (sustentar).</div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec a4">Análise de causa-raiz</h2>
+    <h3 class="title">Ferramentas de investigação</h3>
+    <div class="grid g3">
+      <div class="card"><div class="k">Perguntar</div><h4>5 Porquês</h4><p>Perguntar “por quê?” sucessivamente até chegar à causa-raiz, em vez de tratar o sintoma. Liga-se direto ao viés de “pular para a solução”.</p></div>
+      <div class="card"><div class="k">Estruturar</div><h4>Relatório A3</h4><p>Uma folha A3 que conta a história do problema: contexto, condição atual, meta, análise, contramedidas, plano e acompanhamento. É o PDSA em uma página.</p></div>
+      <div class="card"><div class="k">Correlacionar</div><h4>Diagrama de dispersão</h4><p>Testa a relação entre duas variáveis (ex.: velocidade × taxa de defeito) para confirmar — ou descartar — uma causa antes de agir.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec a4">Qualidade na fonte</h2>
+    <h3 class="title">Ferramentas Lean de prevenção e controle</h3>
+    <div class="grid g4">
+      <div class="card"><div class="k">Prevenir</div><h4>Poka-Yoke</h4><p>Dispositivo à prova de erros que impede o defeito de acontecer ou o torna óbvio.</p></div>
+      <div class="card"><div class="k">Parar &amp; corrigir</div><h4>Jidoka</h4><p>Autonomação: a máquina/pessoa para ao detectar anomalia — não se passa defeito adiante.</p></div>
+      <div class="card"><div class="k">Sinalizar</div><h4>Andon</h4><p>Sinal visual que expõe problemas em tempo real e aciona ajuda imediata.</p></div>
+      <div class="card"><div class="k">Padronizar</div><h4>Trabalho padronizado</h4><p>A melhor sequência conhecida hoje — base para detectar desvios e melhorar.</p></div>
+      <div class="card"><div class="k">Ir ao gemba</div><h4>Gemba Walk</h4><p>Observar o trabalho onde ele acontece, com fatos, antes de decidir.</p></div>
+      <div class="card"><div class="k">Enxergar o fluxo</div><h4>VSM</h4><p>Value Stream Mapping: mapeia valor e desperdício de ponta a ponta.</p></div>
+      <div class="card"><div class="k">Reduzir setup</div><h4>SMED</h4><p>Troca rápida de ferramenta — ataca a espera e viabiliza lotes menores.</p></div>
+      <div class="card"><div class="k">Melhorar processo</div><h4>DMAIC</h4><p>Define, Measure, Analyze, Improve, Control — o ciclo estruturado do Six Sigma.</p></div>
+    </div>
+    <div class="callout a4"><b>Por que as empresas falham com as ferramentas?</b> Não é a ferramenta — é a prática e a cultura (Aula 2). Ferramenta sem pensamento científico e segurança psicológica vira ritual vazio.</div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec a4">Escolha certa</h2>
+    <h3 class="title">Qual ferramenta para qual finalidade</h3>
+    <table class="tbl">
+      <thead><tr><th>Preciso…</th><th>Ferramenta indicada</th></tr></thead>
+      <tbody>
+        <tr><td class="hi">Entender o processo</td><td>Fluxograma · VSM · Gemba Walk</td></tr>
+        <tr><td class="hi">Coletar e priorizar fatos</td><td>Folha de verificação · Pareto · Histograma</td></tr>
+        <tr><td class="hi">Encontrar a causa-raiz</td><td>Ishikawa · 5 Porquês · Diagrama de dispersão · A3</td></tr>
+        <tr><td class="hi">Prevenir o erro</td><td>Poka-Yoke · Trabalho padronizado · Jidoka</td></tr>
+        <tr><td class="hi">Controlar e sustentar</td><td>Cartas de controle (CEP) · Jidoka · Andon · DMAIC (Control)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="block" id="projeto">
+    <h2 class="sec a4">Projeto guiado</h2>
+    <h3 class="title">Estudo de caso: melhoria passo a passo (DMAIC)</h3>
+    <p class="lead">Agora as ferramentas em ação. Vamos conduzir um projeto de melhoria completo em um cenário simulado, percorrendo o ciclo <b>DMAIC</b> — cada fase usa a ferramenta certa, com dados, gráficos e templates prontos para reutilizar.</p>
+
+    <div class="scenario">
+      <h4>📦 Cenário simulado — CD de e-commerce “NordExpress”</h4>
+      <p>O centro de distribuição expede ~4.800 pedidos por mês. Nos últimos 90 dias, <b>6,2% dos pedidos chegam com erro</b> ao cliente (item trocado, etiqueta/endereço errado, avaria), gerando devoluções, retrabalho, frete reverso e queda de satisfação. A diretoria pede um projeto para reduzir a taxa de erro a <b>menos de 2% em 90 dias</b>, sem novos investimentos relevantes em ativos.</p>
+      <span class="tag">Setor: Logística / Fulfillment</span><span class="tag">Desperdício-foco: Defeitos</span><span class="tag">Método: DMAIC + A3</span>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="v bad">6,2%</div><div class="l">Taxa de erro (baseline)</div></div>
+      <div class="kpi"><div class="v bad">R$ 62 mil</div><div class="l">Custo devoluções / mês</div></div>
+      <div class="kpi"><div class="v bad">88%</div><div class="l">Satisfação (NPS proxy)</div></div>
+      <div class="kpi"><div class="v good">&lt; 2%</div><div class="l">Meta em 90 dias</div></div>
+    </div>
+
+    <!-- DEFINE -->
+    <details class="phase d" open>
+      <summary><span class="letter">D</span><div class="htxt"><div class="ph">Define</div><h4>Definir o problema e o escopo</h4></div></summary>
+      <div class="pc">
+        <div><span class="tool-chip">SIPOC</span><span class="tool-chip">Voz do Cliente (VOC)</span><span class="tool-chip">Fluxograma</span></div>
+        <h5>Mapa do processo (fluxograma)</h5>
+        <p class="mini">Onde o pedido pode “dar errado”? O ponto crítico apontado pela equipe é a <b>separação (picking)</b>.</p>
+        <div class="chart"><p class="cap">Fluxo da expedição — do recebimento ao cliente</p>
+          <svg viewBox="0 0 640 118" role="img" aria-label="Fluxograma do processo de expedição">
+            <g font-family="sans-serif">
+              <!-- boxes -->
+              <rect x="6" y="26" width="92" height="46" rx="9" fill="#eef3f8" stroke="#1a3a5c"/><text x="52" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#1a3a5c">Recebimento</text>
+              <rect x="116" y="26" width="92" height="46" rx="9" fill="#eef3f8" stroke="#1a3a5c"/><text x="162" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#1a3a5c">Estocagem</text>
+              <rect x="226" y="26" width="92" height="46" rx="9" fill="#fdece7" stroke="#c0492b" stroke-width="2.2"/><text x="272" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#c0492b">Separação</text><text x="272" y="63" text-anchor="middle" font-size="9" fill="#c0492b">(picking)</text>
+              <rect x="336" y="26" width="92" height="46" rx="9" fill="#eef3f8" stroke="#1a3a5c"/><text x="382" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#1a3a5c">Conferência</text>
+              <rect x="446" y="26" width="92" height="46" rx="9" fill="#eef3f8" stroke="#1a3a5c"/><text x="492" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#1a3a5c">Embalagem</text>
+              <rect x="556" y="26" width="80" height="46" rx="9" fill="#eef3f8" stroke="#1a3a5c"/><text x="596" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#1a3a5c">Expedição</text>
+              <!-- arrows -->
+              <g fill="#8899a8">
+                <polygon points="100,49 112,45 112,53"/><polygon points="210,49 222,45 222,53"/><polygon points="320,49 332,45 332,53"/><polygon points="430,49 442,45 442,53"/><polygon points="540,49 552,45 552,53"/>
+              </g>
+              <text x="272" y="92" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c0492b">★ ponto crítico do projeto</text>
+            </g>
+          </svg>
+        </div>
+        <div class="tmpl">
+          <div class="th"><span class="badge">Template</span> SIPOC — escopo do projeto</div>
+          <table class="tbl"><thead><tr><th>Supplier</th><th>Input</th><th>Process</th><th>Output</th><th>Customer</th></tr></thead>
+          <tbody><tr><td>Fornecedores / Estoque</td><td>SKUs, pedido, etiqueta</td><td>Separar → Conferir → Embalar → Expedir</td><td>Pedido correto e íntegro</td><td>Cliente final</td></tr></tbody></table>
+        </div>
+        <div class="callout a4"><b>Declaração do problema:</b> “6,2% dos pedidos expedidos apresentam erro, gerando ~R$62 mil/mês em devoluções. Meta: ≤2% em 90 dias.” — específico, mensurável e com prazo.</div>
+      </div>
+    </details>
+
+    <!-- MEASURE -->
+    <details class="phase me">
+      <summary><span class="letter">M</span><div class="htxt"><div class="ph">Measure</div><h4>Medir — coletar fatos e priorizar</h4></div></summary>
+      <div class="pc">
+        <div><span class="tool-chip">Folha de verificação</span><span class="tool-chip">Diagrama de Pareto</span><span class="tool-chip">Baseline</span></div>
+        <h5>Folha de verificação (300 erros em uma amostra de ~4.800 pedidos)</h5>
+        <div class="tmpl">
+          <div class="th"><span class="badge">Template</span> Folha de verificação</div>
+          <table class="tbl"><thead><tr><th>Tipo de erro</th><th>Registros</th><th>Total</th><th>%</th></tr></thead>
+          <tbody>
+            <tr><td class="hi">SKU / item errado</td><td>||||| ||||| ||||| ||||| …</td><td>132</td><td>44%</td></tr>
+            <tr><td class="hi">Etiqueta / endereço trocado</td><td>||||| ||||| ||||| …</td><td>78</td><td>26%</td></tr>
+            <tr><td class="hi">Avaria na embalagem</td><td>||||| ||||| …</td><td>45</td><td>15%</td></tr>
+            <tr><td class="hi">Quantidade divergente</td><td>||||| ||||| …</td><td>30</td><td>10%</td></tr>
+            <tr><td class="hi">Nota fiscal incorreta</td><td>||||| …</td><td>15</td><td>5%</td></tr>
+          </tbody></table>
+        </div>
+        <h5>Diagrama de Pareto — onde concentrar o esforço</h5>
+        <div class="chart"><p class="cap">Erros por tipo (barras) e % acumulada (linha) — os “poucos vitais” concentram 70%</p>
+          <svg viewBox="0 0 620 300" role="img" aria-label="Diagrama de Pareto das causas de erro">
+            <line class="gl" x1="60" y1="168" x2="560" y2="168"/><line class="gl" x1="60" y1="86" x2="560" y2="86"/>
+            <line class="axis" x1="60" y1="250" x2="560" y2="250"/><line class="axis" x1="60" y1="20" x2="60" y2="250"/><line class="axis" x1="560" y1="20" x2="560" y2="250"/>
+            <line x1="60" y1="66" x2="560" y2="66" stroke="#c0492b" stroke-dasharray="5 4" stroke-width="1.2"/>
+            <text class="lbl" x="66" y="62" fill="#c0492b">linha dos 80%</text>
+            <!-- bars -->
+            <rect x="73" y="33" width="54" height="217" fill="#8a5a9e"/>
+            <rect x="163" y="122" width="54" height="128" fill="#8a5a9e"/>
+            <rect x="253" y="176" width="54" height="74" fill="#b79ec4"/>
+            <rect x="343" y="201" width="54" height="49" fill="#b79ec4"/>
+            <rect x="433" y="225" width="54" height="25" fill="#b79ec4"/>
+            <text class="val" x="100" y="28" text-anchor="middle">132</text><text class="val" x="190" y="117" text-anchor="middle">78</text><text class="val" x="280" y="171" text-anchor="middle">45</text><text class="val" x="370" y="196" text-anchor="middle">30</text><text class="val" x="460" y="220" text-anchor="middle">15</text>
+            <!-- cumulative -->
+            <polyline points="100,149 190,89 280,55 370,32 460,20" fill="none" stroke="#c0492b" stroke-width="2.6"/>
+            <g fill="#c0492b"><circle cx="100" cy="149" r="4"/><circle cx="190" cy="89" r="4"/><circle cx="280" cy="55" r="4"/><circle cx="370" cy="32" r="4"/><circle cx="460" cy="20" r="4"/></g>
+            <g class="val" fill="#c0492b"><text x="108" y="145">44%</text><text x="198" y="85">70%</text><text x="288" y="51">85%</text><text x="378" y="28">95%</text><text x="452" y="16">100%</text></g>
+            <!-- axes labels -->
+            <text class="lbl" x="30" y="253">0</text><text class="lbl" x="30" y="171">50</text><text class="lbl" x="30" y="89">100</text>
+            <text class="lbl" x="566" y="253">0%</text><text class="lbl" x="566" y="139">50%</text><text class="lbl" x="566" y="24">100%</text>
+            <g class="cat" text-anchor="middle"><text x="100" y="268">SKU errado</text><text x="190" y="268">Etiqueta</text><text x="280" y="268">Avaria</text><text x="370" y="268">Qtd.</text><text x="460" y="268">Nota fiscal</text></g>
+          </svg>
+        </div>
+        <div class="callout a4"><b>Decisão orientada por dados:</b> SKU errado (44%) + Etiqueta trocada (26%) = <b>70% dos erros</b>. O projeto vai atacar primeiro esses dois — não os cinco ao mesmo tempo.</div>
+      </div>
+    </details>
+
+    <!-- ANALYZE -->
+    <details class="phase an">
+      <summary><span class="letter">A</span><div class="htxt"><div class="ph">Analyze</div><h4>Analisar — encontrar a causa-raiz</h4></div></summary>
+      <div class="pc">
+        <div><span class="tool-chip">Ishikawa (6M)</span><span class="tool-chip">5 Porquês</span><span class="tool-chip">Gemba Walk</span></div>
+        <h5>Diagrama de Ishikawa — causas potenciais do “SKU errado”</h5>
+        <div class="chart"><p class="cap">Espinha de peixe (6M) para o efeito principal</p>
+          <svg viewBox="0 0 720 320" role="img" aria-label="Diagrama de Ishikawa das causas do SKU errado">
+            <g font-family="sans-serif">
+              <!-- spine -->
+              <line x1="60" y1="160" x2="586" y2="160" stroke="#1a3a5c" stroke-width="2.6"/>
+              <polygon points="586,153 600,160 586,167" fill="#1a3a5c"/>
+              <rect x="602" y="134" width="112" height="52" rx="8" fill="#fdece7" stroke="#c0492b" stroke-width="2"/>
+              <text x="658" y="156" text-anchor="middle" font-size="11" font-weight="800" fill="#c0492b">Item errado</text>
+              <text x="658" y="171" text-anchor="middle" font-size="11" font-weight="800" fill="#c0492b">na expedição</text>
+              <!-- TOP bones -->
+              <g stroke="#8a5a9e" stroke-width="1.8"><line x1="175" y1="160" x2="120" y2="82"/><line x1="325" y1="160" x2="270" y2="82"/><line x1="475" y1="160" x2="420" y2="82"/></g>
+              <g font-size="12" font-weight="800" fill="#6f477f" text-anchor="middle"><text x="120" y="58">Método</text><text x="270" y="58">Mão de obra</text><text x="420" y="58">Medição</text></g>
+              <g font-size="10" fill="#5d6b7a" text-anchor="middle"><text x="120" y="106">lista em papel</text><text x="270" y="106">sem conferência</text><text x="420" y="106">erro só no cliente</text></g>
+              <!-- BOTTOM bones -->
+              <g stroke="#8a5a9e" stroke-width="1.8"><line x1="175" y1="160" x2="120" y2="238"/><line x1="325" y1="160" x2="270" y2="238"/><line x1="475" y1="160" x2="420" y2="238"/></g>
+              <g font-size="10" fill="#5d6b7a" text-anchor="middle"><text x="120" y="220">coletor sem uso</text><text x="270" y="220">SKUs parecidos</text><text x="420" y="220">sinalização fraca</text></g>
+              <g font-size="12" font-weight="800" fill="#6f477f" text-anchor="middle"><text x="120" y="264">Máquina</text><text x="270" y="264">Material</text><text x="420" y="264">Meio ambiente</text></g>
+            </g>
+          </svg>
+        </div>
+        <h5>5 Porquês — aprofundando a causa mais frequente</h5>
+        <div class="tmpl">
+          <div class="th"><span class="badge">Template</span> 5 Porquês</div>
+          <div class="why">
+            <div class="wr"><span class="n">1</span><p><b>Por que</b> o item errado foi separado? Porque o separador pegou um SKU visualmente parecido.</p></div>
+            <div class="wr"><span class="n">2</span><p><b>Por que</b> pegou o parecido? Porque não há verificação no ato da separação.</p></div>
+            <div class="wr"><span class="n">3</span><p><b>Por que</b> não há verificação? Porque a separação é feita por lista em papel, sem leitura de código.</p></div>
+            <div class="wr"><span class="n">4</span><p><b>Por que</b> por papel? Porque o coletor/scanner não foi implantado na etapa de separação.</p></div>
+            <div class="wr"><span class="n">5</span><p><b>Por que</b> não foi implantado? Porque o projeto anterior priorizou o recebimento e a separação ficou sem padrão à prova de erro.</p></div>
+          </div>
+          <div class="rootcause">🎯 Causa-raiz: ausência de verificação (Poka-Yoke) no ponto de separação — não é “falta de atenção” do operador.</div>
+        </div>
+      </div>
+    </details>
+
+    <!-- IMPROVE -->
+    <details class="phase im">
+      <summary><span class="letter">I</span><div class="htxt"><div class="ph">Improve</div><h4>Melhorar — projetar e testar contramedidas</h4></div></summary>
+      <div class="pc">
+        <div><span class="tool-chip">Poka-Yoke</span><span class="tool-chip">Jidoka / Andon</span><span class="tool-chip">Trabalho padronizado</span><span class="tool-chip">PDSA</span></div>
+        <h5>Contramedidas de qualidade na fonte</h5>
+        <p class="body">Atacando a causa-raiz (ausência de verificação no picking) e priorizando pelos “poucos vitais” do Pareto:</p>
+        <table class="tbl"><thead><tr><th>Erro (do Pareto)</th><th>Contramedida — qualidade na fonte</th></tr></thead>
+          <tbody>
+            <tr><td class="hi">SKU errado (44%)</td><td>Poka-Yoke: leitura obrigatória do código de barras — o sistema bloqueia SKU divergente.</td></tr>
+            <tr><td class="hi">Etiqueta trocada (26%)</td><td>Conferência da etiqueta por scanner + Andon (Jidoka) ao divergir.</td></tr>
+            <tr><td class="hi">Avaria na embalagem (15%)</td><td>Trabalho padronizado de embalagem por categoria de produto.</td></tr>
+          </tbody></table>
+        <h5>Plano de ação (5W2H, resumido)</h5>
+        <table class="tbl"><thead><tr><th>O quê (What)</th><th>Por quê (Why)</th><th>Quem (Who)</th><th>Quando (When)</th></tr></thead>
+        <tbody>
+          <tr><td>Leitura de código obrigatória no picking (Poka-Yoke)</td><td>Impedir SKU errado na fonte</td><td>TI + Operações</td><td>Semanas 1–4 (piloto em 1 rua)</td></tr>
+          <tr><td>Scanner de etiqueta + Andon na conferência</td><td>Bloquear endereço trocado</td><td>Supervisão CD</td><td>Semanas 3–6</td></tr>
+          <tr><td>Padrão de embalagem por categoria</td><td>Reduzir avarias</td><td>Líder de expedição</td><td>Semanas 4–8</td></tr>
+        </tbody></table>
+        <div class="callout a4"><b>PDSA / “Let's try it and see”:</b> comece com um <b>piloto</b> em uma rua de separação (condição-alvo do Kata — Aula 2), meça o resultado e só depois expanda para o CD inteiro.</div>
+      </div>
+    </details>
+
+    <!-- CONTROL -->
+    <details class="phase co">
+      <summary><span class="letter">C</span><div class="htxt"><div class="ph">Control</div><h4>Controlar — sustentar o ganho</h4></div></summary>
+      <div class="pc">
+        <div><span class="tool-chip">Carta de controle (CEP)</span><span class="tool-chip">Auditoria de padrão</span><span class="tool-chip">Andon</span></div>
+        <h5>Carta de controle — taxa de erro por semana (antes × depois)</h5>
+        <div class="chart"><p class="cap">% de pedidos com erro ao longo de 12 semanas — a intervenção desloca o processo para um novo patamar</p>
+          <svg viewBox="0 0 620 300" role="img" aria-label="Carta de controle da taxa de erro antes e depois da melhoria">
+            <line class="gl" x1="50" y1="192.5" x2="580" y2="192.5"/><line class="gl" x1="50" y1="135" x2="580" y2="135"/><line class="gl" x1="50" y1="77.5" x2="580" y2="77.5"/>
+            <line class="axis" x1="50" y1="250" x2="580" y2="250"/><line class="axis" x1="50" y1="20" x2="50" y2="250"/>
+            <g class="lbl" text-anchor="end"><text x="44" y="253">0%</text><text x="44" y="196">2%</text><text x="44" y="139">4%</text><text x="44" y="81">6%</text><text x="44" y="24">8%</text></g>
+            <!-- meta line -->
+            <line x1="50" y1="192.5" x2="580" y2="192.5" stroke="#5a7d3c" stroke-dasharray="6 4" stroke-width="1.4"/><text class="lbl" x="470" y="188" fill="#5a7d3c">meta 2%</text>
+            <!-- mean before -->
+            <line x1="70" y1="71" x2="290" y2="71" stroke="#8a5a9e" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <!-- mean after -->
+            <line x1="334" y1="197" x2="554" y2="197" stroke="#8a5a9e" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <!-- intervention -->
+            <line x1="312" y1="20" x2="312" y2="250" stroke="#c0492b" stroke-width="1.4" stroke-dasharray="2 3"/>
+            <text x="312" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#c0492b">Poka-Yoke</text>
+            <!-- before data -->
+            <polyline points="70,63 114,83 158,66 202,77.5 246,60 290,75" fill="none" stroke="#1a3a5c" stroke-width="2.2"/>
+            <g fill="#1a3a5c"><circle cx="70" cy="63" r="3.5"/><circle cx="114" cy="83" r="3.5"/><circle cx="158" cy="66" r="3.5"/><circle cx="202" cy="77.5" r="3.5"/><circle cx="246" cy="60" r="3.5"/><circle cx="290" cy="75" r="3.5"/></g>
+            <!-- after data -->
+            <polyline points="334,161 378,187 422,195 466,204 510,198 554,207" fill="none" stroke="#5a7d3c" stroke-width="2.2"/>
+            <g fill="#5a7d3c"><circle cx="334" cy="161" r="3.5"/><circle cx="378" cy="187" r="3.5"/><circle cx="422" cy="195" r="3.5"/><circle cx="466" cy="204" r="3.5"/><circle cx="510" cy="198" r="3.5"/><circle cx="554" cy="207" r="3.5"/></g>
+            <g class="cat" text-anchor="middle"><text x="180" y="268">Semanas 1–6 (antes)</text><text x="444" y="268">Semanas 7–12 (depois)</text></g>
+          </svg>
+          <div class="legend-inline"><span><i style="background:#1a3a5c"></i>Antes (média 6,2%)</span><span><i style="background:#5a7d3c"></i>Depois (média 1,8%)</span><span><i style="background:#5a7d3c;height:0;border-top:2px dashed #5a7d3c"></i>Meta 2%</span></div>
+        </div>
+
+        <h5>Resultado do projeto</h5>
+        <div class="kpi-row">
+          <div class="kpi"><div class="v good">1,8%</div><div class="l">Taxa de erro (−71%)</div></div>
+          <div class="kpi"><div class="v good">R$ 18 mil</div><div class="l">Custo devoluções / mês</div></div>
+          <div class="kpi"><div class="v good">96%</div><div class="l">Satisfação (NPS proxy)</div></div>
+          <div class="kpi"><div class="v good">R$ 44 mil</div><div class="l">Economia / mês</div></div>
+        </div>
+        <div class="callout a3"><b>Fecho com a Aula 3:</b> menos defeitos = menos frete reverso e retrabalho (custo) e menos estoque de pedidos em devolução (capital). Na árvore ROIC, isso aparece como <b>maior lucro operacional</b> e <b>menor capital investido</b> — melhorando o ROIC sem novos ativos. Qualidade na fonte é decisão de capital.</div>
+      </div>
+    </details>
+
+    <h5 style="margin-top:22px">Consolidação em uma página — Relatório A3</h5>
+    <div class="tmpl">
+      <div class="th"><span class="badge">Template</span> A3 — o projeto em uma folha</div>
+      <div class="a3grid">
+        <div class="a3box"><b>1. Contexto &amp; problema</b><p>CD NordExpress: 6,2% dos pedidos expedidos com erro; ~R$62 mil/mês em devoluções.</p></div>
+        <div class="a3box"><b>2. Condição atual</b><p>Pareto: SKU errado (44%) + etiqueta (26%) = 70%. Separação por papel, sem verificação.</p></div>
+        <div class="a3box"><b>3. Meta</b><p>Reduzir a taxa de erro a ≤2% em 90 dias, sem novos ativos relevantes.</p></div>
+        <div class="a3box"><b>4. Análise (causa-raiz)</b><p>Ishikawa + 5 Porquês → ausência de verificação (Poka-Yoke) no picking.</p></div>
+        <div class="a3box"><b>5. Contramedidas</b><ul><li>Leitura de código obrigatória (Poka-Yoke)</li><li>Scanner de etiqueta + Andon</li><li>Padrão de embalagem</li></ul></div>
+        <div class="a3box"><b>6. Plano &amp; acompanhamento</b><p>Piloto em 1 rua → expansão. Carta de controle: 6,2% → 1,8% (−71%). Auditoria semanal do padrão.</p></div>
+      </div>
+    </div>
+
+    <div class="conn" style="margin-top:16px">
+      <button data-go="a1"><span class="cd"></span>Defeitos &amp; potencial humano <span class="arrow">→</span> Aula 1</button>
+      <button data-go="a2"><span class="cd"></span>Piloto = condição-alvo do <span class="arrow">→</span> Kata</button>
+      <button data-go="a3"><span class="cd"></span>Ganho reaparece no <span class="arrow">→</span> ROIC / EVA</button>
+    </div>
+  </section>
+
+  <section class="block" id="exemplo2">
+    <h2 class="sec a4">Outro exemplo</h2>
+    <h3 class="title">Mais uma aplicação — qualidade na manufatura</h3>
+    <p class="lead">Um segundo caso, em outro setor, mostrando como as mesmas ferramentas se encadeiam. Aqui a resolução já está desenvolvida — use como referência antes do trabalho final.</p>
+
+    <div class="scenario">
+      <h4>🚿 Cenário — Fábrica “Térmica” (montagem de chuveiros elétricos)</h4>
+      <p>No teste final da semana passada, <b>1.250 chuveiros foram inspecionados e 200 apresentaram algum defeito</b> (taxa de 16%). Além do custo de retrabalho e sucata, os defeitos elétricos envolvem <b>risco de segurança</b>. A diretoria quer reduzir a taxa de defeito para <b>menos de 5%</b>, atacando primeiro os poucos problemas que causam a maioria das falhas — sem investimento relevante em novos ativos.</p>
+      <span class="tag">Setor: Manufatura</span><span class="tag">Taxa atual: 16%</span><span class="tag">Meta: &lt; 5%</span>
+    </div>
+
+    <p style="font-weight:800;color:var(--navy);margin:18px 0 8px">Dados coletados — folha de verificação (200 defeitos na semana)</p>
+    <table class="tbl">
+      <thead><tr><th>Tipo de defeito (teste final)</th><th>Registros na semana</th><th>Total</th></tr></thead>
+      <tbody>
+        <tr><td class="hi">Fuga de corrente / falha de aterramento</td><td>||||| ||||| ||||| ||||| ||||| ||||| ||||| …</td><td>74</td></tr>
+        <tr><td class="hi">Resistência com mau contato (não aquece)</td><td>||||| ||||| ||||| ||||| ||||| ||||| …</td><td>52</td></tr>
+        <tr><td class="hi">Vazamento na conexão hidráulica</td><td>||||| ||||| ||||| ||||| ||||| …</td><td>34</td></tr>
+        <tr><td class="hi">Acabamento / carcaça riscada</td><td>||||| ||||| ||||| ||||| …</td><td>26</td></tr>
+        <tr><td class="hi">Etiqueta de tensão (110/220) trocada</td><td>||||| ||||| ||||| …</td><td>14</td></tr>
+        <tr><td class="hi">Total</td><td></td><td>200</td></tr>
+      </tbody>
+    </table>
+
+    <p style="font-weight:800;color:var(--navy);margin:22px 0 8px">Resolução — passo a passo</p>
+    <h5 style="font-size:.98rem;margin:14px 0 8px;color:var(--navy)">1 · Measure — Pareto</h5>
+    <table class="tbl"><thead><tr><th>Defeito</th><th>Freq.</th><th>%</th><th>% acumulada</th></tr></thead>
+      <tbody>
+        <tr><td class="hi">Fuga de corrente / aterramento</td><td>74</td><td>37%</td><td>37%</td></tr>
+        <tr><td class="hi">Resistência com mau contato</td><td>52</td><td>26%</td><td>63%</td></tr>
+        <tr><td class="hi">Vazamento hidráulico</td><td>34</td><td>17%</td><td>80%</td></tr>
+        <tr><td>Acabamento riscado</td><td>26</td><td>13%</td><td>93%</td></tr>
+        <tr><td>Etiqueta de tensão trocada</td><td>14</td><td>7%</td><td>100%</td></tr>
+      </tbody></table>
+    <p class="mini"><b>Poucos vitais:</b> fuga de corrente + mau contato = 63% (2 tipos); os 3 primeiros já somam 80%. Foco inicial: <b>fuga de corrente</b> — também o de maior risco de segurança.</p>
+
+    <h5 style="font-size:.98rem;margin:16px 0 8px;color:var(--navy)">2 · Analyze — causa-raiz (5 Porquês sobre “fuga de corrente”)</h5>
+    <p class="body">O teste de isolação (hipot) não é feito em 100% das peças e o aterramento depende de aperto manual sem verificação. <b>Causa-raiz:</b> ausência de dispositivo à prova de erro no aterramento + teste elétrico não padronizado/parcial — não é “desatenção” do operador.</p>
+
+    <h5 style="font-size:.98rem;margin:16px 0 8px;color:var(--navy)">3 · Improve — contramedidas de qualidade na fonte</h5>
+    <table class="tbl"><thead><tr><th>Defeito (do Pareto)</th><th>Contramedida</th></tr></thead>
+      <tbody>
+        <tr><td class="hi">Fuga de corrente (37%)</td><td>Teste de isolação 100% automático (Jidoka) que reprova a peça + gabarito de aterramento (Poka-Yoke).</td></tr>
+        <tr><td class="hi">Mau contato da resistência (26%)</td><td>Torquímetro com trava + checagem elétrica de continuidade na estação.</td></tr>
+        <tr><td class="hi">Vazamento hidráulico (17%)</td><td>Teste de estanqueidade padronizado + trabalho padronizado de vedação.</td></tr>
+      </tbody></table>
+
+    <h5 style="font-size:.98rem;margin:16px 0 8px;color:var(--navy)">4 · Control — sustentar o ganho</h5>
+    <p class="body">Indicador: taxa de defeito no teste final (%). Ferramenta: <b>carta de controle</b> semanal com meta de 5% e <b>Andon</b> na estação de teste elétrico, além de auditoria do trabalho padronizado.</p>
+    <div class="rootcause">💡 O que este exemplo ensina: sair do palpite (“foi desatenção”) para uma causa-raiz sistêmica, atacável com qualidade na fonte — e priorizar por dados (Pareto), não por opinião.</div>
+
+    <div class="conn" style="margin-top:16px">
+      <button data-go="a1"><span class="cd"></span>Defeito é 1 dos 8 desperdícios <span class="arrow">→</span> Aula 1</button>
+      <button data-go="tf"><span class="cd" style="background:var(--gold)"></span>Aplique no seu projeto <span class="arrow">→</span> Trabalho Final</button>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec a4">Revisão</h2>
+    <h3 class="title">Quiz da Aula 4</h3>
+    <div class="quiz" data-quiz="q4"></div>
+  </section>
+
+  <div class="conn-wrap">
+    <div class="conn-title"><span>◆</span> Conexões desta aula</div>
+    <div class="conn">
+      <button data-go="a1"><span class="cd"></span>Atacam o desperdício “defeitos” <span class="arrow">→</span> Aula 1</button>
+      <button data-go="a2"><span class="cd"></span>A3 &amp; DMAIC são o PDSA do <span class="arrow">→</span> Kata</button>
+      <button data-go="a3"><span class="cd"></span>CEP no gargalo <span class="arrow">→</span> Impacto no ROIC</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRABALHO FINAL ================= -->
+<section class="panel" id="tf">
+  <h2 class="sec" style="color:var(--gold)">Trabalho Final</h2>
+  <h3 class="title">Seu projeto de melhoria em um A3</h3>
+  <p class="lead">Este trabalho não começa hoje — ele vem sendo construído desde a Aula 1. Peguem o <b>processo real que o grupo escolheu na “Caça aos desperdícios”</b> e consolidem toda a jornada em um único <b>Relatório A3</b>, aplicando as ferramentas das quatro aulas.</p>
+
+  <section class="block">
+    <h2 class="sec" style="color:var(--gold)">A jornada</h2>
+    <h3 class="title">O que vocês já têm de cada aula</h3>
+    <div class="journey">
+      <div class="jc j1" data-go="a1"><div class="step-n">Aula 1</div><h4>O processo &amp; o desperdício</h4><p>O processo que escolheram e os desperdícios que identificaram e priorizaram.</p></div>
+      <div class="jc j2" data-go="a2"><div class="step-n">Aula 2</div><h4>A condição-alvo</h4><p>Onde querem chegar (Kata): meta específica, mensurável e datada — e os obstáculos.</p></div>
+      <div class="jc j3" data-go="a3"><div class="step-n">Aula 3</div><h4>A métrica &amp; o valor</h4><p>As métricas do processo (fluxo, gargalo) e a ligação com custo, prazo e ROIC/EVA.</p></div>
+      <div class="jc j4" data-go="a4"><div class="step-n">Aula 4</div><h4>A qualidade na fonte</h4><p>As ferramentas para achar a causa-raiz e sustentar o ganho.</p></div>
+    </div>
+    <div class="callout"><b>Continuidade:</b> se o grupo mudou de processo ao longo do curso, tudo bem — escolham agora um único processo real (de uma empresa de um dos integrantes, de preferência) e apliquem o ciclo completo sobre ele.</div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec" style="color:var(--gold)">O entregável</h2>
+    <h3 class="title">Relatório A3 do seu projeto</h3>
+    <p class="body">Preencham cada quadro abaixo com o <b>seu</b> processo. O A3 conta a história do problema em uma página — do contexto ao controle. Use os templates e gráficos da Aula 4 como modelo.</p>
+    <div class="tmpl">
+      <div class="th"><span class="badge">Template</span> A3 — preencher com o projeto do grupo</div>
+      <div class="a3grid">
+        <div class="a3box"><b>1. Contexto &amp; problema</b><p class="prompt">Qual processo? Quem são fornecedor, operador e cliente? Qual o problema — em números?</p></div>
+        <div class="a3box"><b>2. Condição atual</b><p class="prompt">O que os fatos mostram? (folha de verificação, Pareto, gemba). Onde está o desperdício/defeito?</p></div>
+        <div class="a3box"><b>3. Meta (condição-alvo)</b><p class="prompt">Aonde chegar — específico, mensurável e com prazo. (Kata, Aula 2)</p></div>
+        <div class="a3box"><b>4. Análise (causa-raiz)</b><p class="prompt">Ishikawa (6M) + 5 Porquês. Qual a causa-raiz — não o sintoma?</p></div>
+        <div class="a3box"><b>5. Contramedidas</b><p class="prompt">Ações de qualidade na fonte (Poka-Yoke, Jidoka, padrão), priorizadas pelos poucos vitais.</p></div>
+        <div class="a3box"><b>6. Plano (5W2H)</b><p class="prompt">O quê, por quê, quem, quando, onde, como. Comecem por um piloto pequeno.</p></div>
+        <div class="a3box"><b>7. Controle</b><p class="prompt">Indicador + ferramenta (carta de controle, Andon) para sustentar o ganho.</p></div>
+        <div class="a3box"><b>8. Impacto no valor</b><p class="prompt">Efeito em custo, prazo e qualidade — e no ROIC/EVA quando possível. (Aula 3)</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec" style="color:var(--gold)">Roteiro</h2>
+    <h3 class="title">Ferramentas a aplicar — checklist</h3>
+    <p class="body">Marquem conforme forem aplicando. Não é preciso usar todas — mas justifiquem as escolhas.</p>
+    <div class="checklist">
+      <label><input type="checkbox"><span><b>Fluxograma / VSM</b> — tornar o processo visível de ponta a ponta (Aula 4).</span></label>
+      <label><input type="checkbox"><span><b>Folha de verificação</b> — coletar os fatos antes de opinar (Aula 4).</span></label>
+      <label><input type="checkbox"><span><b>Diagrama de Pareto</b> — priorizar os poucos vitais (Aula 4).</span></label>
+      <label><input type="checkbox"><span><b>Ishikawa (6M) + 5 Porquês</b> — chegar à causa-raiz (Aula 4).</span></label>
+      <label><input type="checkbox"><span><b>Condição-alvo (Toyota Kata)</b> — definir aonde chegar e os obstáculos (Aula 2).</span></label>
+      <label><input type="checkbox"><span><b>Contramedidas na fonte</b> — Poka-Yoke, Jidoka/Andon, trabalho padronizado (Aula 4).</span></label>
+      <label><input type="checkbox"><span><b>Métrica de processo</b> — fluxo, gargalo, Little's Law quando fizer sentido (Aula 3).</span></label>
+      <label><input type="checkbox"><span><b>Carta de controle / indicador</b> — sustentar o ganho (Aula 4).</span></label>
+      <label><input type="checkbox"><span><b>Ligação com valor</b> — impacto em custo/prazo/qualidade e no ROIC/EVA (Aula 3).</span></label>
+      <label><input type="checkbox"><span><b>Relatório A3</b> — consolidar tudo em uma página.</span></label>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec" style="color:var(--gold)">Como será avaliado</h2>
+    <h3 class="title">Critérios</h3>
+    <table class="tbl">
+      <thead><tr><th>Critério</th><th>O que observamos</th></tr></thead>
+      <tbody>
+        <tr><td class="hi">Fatos, não palpite</td><td>O problema e as causas se apoiam em dados e observação (folha de verificação, Pareto, gemba)?</td></tr>
+        <tr><td class="hi">Causa-raiz, não sintoma</td><td>Chegaram à causa-raiz (Ishikawa + 5 Porquês) ou pararam no sintoma?</td></tr>
+        <tr><td class="hi">Priorização</td><td>Focaram nos poucos vitais (Pareto) em vez de atacar tudo ao mesmo tempo?</td></tr>
+        <tr><td class="hi">Contramedida na fonte</td><td>As ações previnem o erro (Poka-Yoke/Jidoka/padrão) ou apenas remediam?</td></tr>
+        <tr><td class="hi">Controle</td><td>Há indicador e ferramenta para sustentar o ganho (carta de controle)?</td></tr>
+        <tr><td class="hi">Conexão com valor</td><td>O impacto foi ligado a custo, prazo, qualidade — e ao ROIC/EVA quando possível?</td></tr>
+        <tr><td class="hi">Clareza do A3</td><td>A história cabe em uma página e é compreensível por quem não conhece o processo?</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><b>Formato de entrega:</b> um <b>A3 de uma página</b> (digital ou impresso) e uma apresentação do grupo. A regra de ouro continua valendo: <b>fatos antes de solução</b> — comecem indo ao gemba e medindo.</div>
+  </section>
+
+  <div class="conn-wrap">
+    <div class="conn-title"><span>◆</span> Puxe de cada aula</div>
+    <div class="conn">
+      <button data-go="a1"><span class="cd"></span>Processo &amp; desperdícios <span class="arrow">→</span> Aula 1</button>
+      <button data-go="a2"><span class="cd"></span>Condição-alvo &amp; Kata <span class="arrow">→</span> Aula 2</button>
+      <button data-go="a3"><span class="cd"></span>Métrica &amp; ROIC <span class="arrow">→</span> Aula 3</button>
+      <button data-go="a4"><span class="cd"></span>Ferramentas &amp; A3 <span class="arrow">→</span> Aula 4</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  Ambiente de Aprendizagem Lean · Gerenciamento Lean de Processos — Prof. Dr. Thiago Lima (COPPEAD/UFRJ). Material didático interativo construído a partir das notas de aula 1–3 e da base de ferramentas de qualidade. A árvore ROIC refere-se à Aula 3.
+</footer>
+
+<script>
+/* ---------- Tabs ---------- */
+const tabs = document.getElementById('tabs');
+function showTab(id){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id===id));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+tabs.addEventListener('click', e=>{ const b=e.target.closest('.tab-btn'); if(b) showTab(b.dataset.tab); });
+/* connection chips + flow nodes */
+document.addEventListener('click', e=>{
+  const c = e.target.closest('[data-go]');
+  if(c){ const id=c.dataset.go; showTab(id); const p=document.getElementById(id); if(p){p.classList.add('highlight-flash'); setTimeout(()=>p.classList.remove('highlight-flash'),1600);} }
+});
+
+/* ---------- Quizzes ---------- */
+const QUIZ = {
+  q1:[
+    {q:"Segundo a aula, por onde começa a verdadeira jornada Lean?",
+     o:["Pela automação dos processos","Pela evolução do elemento humano","Pela compra de novos ativos","Pela terceirização das operações"],a:1,
+     e:"Antes de automatizar ou redesenhar fluxos, o Lean começa pela evolução do elemento humano."},
+    {q:"Qual NÃO é um dos 8 desperdícios?",
+     o:["Superprodução","Estoque","Padronização","Potencial humano"],a:2,
+     e:"Padronização não é desperdício — os 8 são superprodução, espera, transporte, processamento excessivo, estoque, movimento, defeitos e potencial humano."},
+    {q:"Na relação entre Muda, Mura e Muri, o que a aula destaca?",
+     o:["Muda é sempre a causa-raiz","Reduzir mura e muri costuma ser o caminho mais rápido para reduzir muda","Muri é irrelevante em logística","Os três são independentes entre si"],a:1,
+     e:"Muda é o sintoma mais visível; frequentemente é consequência de mura (desnivelamento) e muri (sobrecarga)."},
+    {q:"Qual é a “regra de ouro do Lean iniciante” diante da dúvida?",
+     o:["Implementar a solução mais rápida","Ir ao gemba e observar/medir antes de agir","Aumentar o estoque de segurança","Contratar mais pessoas"],a:1,
+     e:"Soluções vêm depois de fatos medidos: ir ao gemba e observar com mais detalhe antes de agir."}
+  ],
+  q2:[
+    {q:"No modelo de Kahneman, o Sistema 1 é caracterizado por ser…",
+     o:["Lento, deliberado e analítico","Rápido, automático e intuitivo","Consciente e de alto esforço","Exclusivamente racional"],a:1,
+     e:"Sistema 1: rápido, automático, intuitivo, baixo consumo de energia. Sistema 2: lento, deliberado, analítico."},
+    {q:"O comportamento “vamos logo para a solução” impacta a implementação Lean como…",
+     o:["Aumento da padronização","Desconsideração da análise de causa-raiz","Excesso de documentação","Melhoria da segurança psicológica"],a:1,
+     e:"Pular para a solução ignora a análise de causa-raiz — um viés típico do Sistema 1."},
+    {q:"Qual é a sequência correta dos 4 passos do Modelo de Melhoria Kata?",
+     o:["Situação atual → desafio → experimentos → condição-alvo","Desafio → situação atual → condição-alvo → experimentos","Condição-alvo → desafio → experimentos → situação atual","Experimentos → condição-alvo → desafio → situação atual"],a:1,
+     e:"1) Direção/desafio, 2) situação atual, 3) próxima condição-alvo, 4) experimentos rumo à condição-alvo."},
+    {q:"O Toyota Kata combina pensamento científico com…",
+     o:["Automação industrial","Técnicas de prática deliberada","Auditorias externas","Incentivos financeiros"],a:1,
+     e:"Kata = padrão de pensamento científico + técnicas de prática deliberada, como nos esportes e na música."}
+  ],
+  q3:[
+    {q:"A Lei de Little afirma que:",
+     o:["Inventário = Flow Rate × Flow Time","Lucro = Receita − Custo","Capacidade = 1 / demanda","ROIC = WACC × Capital"],a:0,
+     e:"I = R × T relaciona estoque, taxa de processamento e tempo de fluxo."},
+    {q:"O gargalo de um processo é a etapa com…",
+     o:["Maior capacidade","Menor capacidade","Maior utilização ociosa","Menor tempo de processamento"],a:1,
+     e:"O gargalo é a etapa de menor capacidade — define o ritmo de todo o sistema."},
+    {q:"No fluxo de 6 estações (3·5·2·3·6·2 min), qual a capacidade global?",
+     o:["30 unid/h","20 unid/h","10 unid/h","6 unid/h"],a:2,
+     e:"O gargalo é a estação de 6 min → 60/6 = 10 unidades/hora."},
+    {q:"Quando a empresa cria valor segundo o EVA?",
+     o:["Quando ROIC < WACC","Quando ROIC > WACC","Quando o lucro contábil é positivo","Quando o capital investido cresce"],a:1,
+     e:"ROIC > WACC → EVA positivo → gerando valor. EVA = (ROIC − WACC) × Capital Investido."}
+  ],
+  q4:[
+    {q:"Qual ferramenta aplica a regra 80/20 para priorizar problemas?",
+     o:["Histograma","Diagrama de Pareto","Diagrama de dispersão","Folha de verificação"],a:1,
+     e:"O Diagrama de Pareto separa os poucos vitais dos muitos triviais."},
+    {q:"O diagrama de Ishikawa organiza causas potenciais tipicamente em…",
+     o:["4P do marketing","6M (método, máquina, mão de obra, material, medição, meio ambiente)","5 forças de Porter","3 níveis de estoque"],a:1,
+     e:"A espinha de peixe agrupa causas nos 6M."},
+    {q:"Um dispositivo à prova de erros que impede o defeito de ocorrer é o…",
+     o:["Kanban","Poka-Yoke","Takt Time","Pareto"],a:1,
+     e:"Poka-Yoke previne o erro na fonte; Jidoka faz parar ao detectar a anomalia."},
+    {q:"Qual ferramenta é o “PDSA em uma página” para estruturar a solução?",
+     o:["Relatório A3","Carta de controle","VSM","SMED"],a:0,
+     e:"O A3 conta a história do problema: contexto, meta, análise, contramedidas, plano e acompanhamento."},
+    {q:"No caso NordExpress, o Pareto mostrou que SKU errado + etiqueta somam 70% dos erros. O que isso orienta?",
+     o:["Atacar os 5 tipos de erro ao mesmo tempo","Concentrar o esforço nesses 2 tipos primeiro","Ignorar os erros menos frequentes para sempre","Aumentar a inspeção 100% em tudo"],a:1,
+     e:"Pareto (80/20): focar nos poucos vitais. Atacar primeiro SKU errado e etiqueta rende o maior retorno; os demais entram depois."}
+  ]
+};
+function buildQuiz(el){
+  const items = QUIZ[el.dataset.quiz]; if(!items) return;
+  items.forEach((it,qi)=>{
+    const q=document.createElement('div'); q.className='q';
+    const t=document.createElement('p'); t.className='qq'; t.textContent=(qi+1)+'. '+it.q; q.appendChild(t);
+    it.o.forEach((op,oi)=>{
+      const b=document.createElement('button'); b.className='opt'; b.textContent=op;
+      b.onclick=()=>{
+        if(q.dataset.done) return; q.dataset.done='1';
+        const opts=q.querySelectorAll('.opt');
+        opts.forEach((o,idx)=>{ o.disabled=true; if(idx===it.a)o.classList.add('correct'); });
+        if(oi!==it.a) b.classList.add('wrong');
+        const fb=q.querySelector('.fb'); fb.textContent=(oi===it.a?'✓ Correto. ':'✗ ')+it.e; fb.classList.add('show');
+      };
+      q.appendChild(b);
+    });
+    const fb=document.createElement('div'); fb.className='fb'; q.appendChild(fb);
+    el.appendChild(q);
+  });
+}
+document.querySelectorAll('.quiz').forEach(buildQuiz);
+
+/* ---------- Calculators ---------- */
+function num(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?null:v; }
+function calcLittle(){
+  const I=num('li_I'), R=num('li_R'), T=num('li_T'); const out=document.getElementById('li_out');
+  const filled=[I,R,T].filter(x=>x!==null).length;
+  if(filled<2){ out.innerHTML='Preencha ao menos <b>dois</b> valores.'; return; }
+  if(I===null){ out.innerHTML='Inventário (I) = R × T = <b>'+(R*T).toLocaleString('pt-BR',{maximumFractionDigits:3})+'</b>'; }
+  else if(R===null){ out.innerHTML='Flow Rate (R) = I / T = <b>'+(I/T).toLocaleString('pt-BR',{maximumFractionDigits:4})+'</b>'; }
+  else if(T===null){ out.innerHTML='Flow Time (T) = I / R = <b>'+(I/R).toLocaleString('pt-BR',{maximumFractionDigits:3})+'</b>'; }
+  else { out.innerHTML='Verificação: R × T = <b>'+(R*T).toLocaleString('pt-BR',{maximumFractionDigits:3})+'</b> (I informado = '+I+')'; }
+}
+function calcProfit(){
+  const t=num('pf_t'), d=num('pf_d'), r=num('pf_r'), c=num('pf_c'), s=num('pf_s'), f=num('pf_f'), m=num('pf_m');
+  const out=document.getElementById('pf_out');
+  if([t,d,r,c,s,f,m].some(x=>x===null)){ out.textContent='Preencha todos os campos.'; return; }
+  function lucro(tempo){ const capH=3600/tempo; const flow=Math.min(d,capH); return {flow, lucro: flow*r - flow*c - s - f, cap:capH}; }
+  const base=lucro(t); const impr=lucro(t*(1-m/100));
+  const varPct=(impr.lucro-base.lucro)/Math.abs(base.lucro)*100;
+  out.innerHTML='Capacidade: '+base.cap.toFixed(1)+' → '+impr.cap.toFixed(1)+' un/h &nbsp;·&nbsp; '+
+    'Lucro/h: R$'+base.lucro.toLocaleString('pt-BR',{maximumFractionDigits:2})+' → R$'+impr.lucro.toLocaleString('pt-BR',{maximumFractionDigits:2})+
+    ' &nbsp;·&nbsp; Variação: <b>'+(varPct>=0?'+':'')+varPct.toFixed(1)+'%</b>';
+}
+</script>
+</body>
+</html>
